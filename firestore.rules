@@ -1,0 +1,186 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserSettings(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.condition is string && data.condition.size() >= 1 && data.condition.size() <= 120 &&
+             (!('voiceVolume' in data) || (data.voiceVolume is number && data.voiceVolume >= 0.0 && data.voiceVolume <= 1.0)) &&
+             (!('vibrationIntensity' in data) || (data.vibrationIntensity is string && data.vibrationIntensity in ['strong', 'medium', 'light', 'off', 'Baixa', 'Média', 'Forte'])) &&
+             (!('highContrast' in data) || data.highContrast is bool) &&
+             (!('flashlightAlertEnabled' in data) || data.flashlightAlertEnabled is bool) &&
+             (!('sirenSoundEnabled' in data) || data.sirenSoundEnabled is bool) &&
+             (!('medicalNotes' in data) || (data.medicalNotes is string && data.medicalNotes.size() <= 1000)) &&
+             (!('bloodType' in data) || (data.bloodType is string && data.bloodType.size() <= 30)) &&
+             (!('allergies' in data) || (data.allergies is string && data.allergies.size() <= 300)) &&
+             (!('guardianName' in data) || (data.guardianName is string && data.guardianName.size() <= 100)) &&
+             (!('guardianPhone' in data) || (data.guardianPhone is string && data.guardianPhone.size() <= 40)) &&
+             (!('buttonSize' in data) || (data.buttonSize is string && data.buttonSize in ['grid', 'compact', 'standard', 'large'])) &&
+             (!('buttonModel' in data) || (data.buttonModel is string && data.buttonModel in ['gradient', 'high_contrast', 'soft_card', 'bordered'])) &&
+             (!('buttonShape' in data) || (data.buttonShape is string && data.buttonShape in ['rounded', 'pill', 'square'])) &&
+             (!('documentNumber' in data) || (data.documentNumber is string && data.documentNumber.size() <= 60)) &&
+             (!('birthDate' in data) || (data.birthDate is string && data.birthDate.size() <= 30)) &&
+             (!('cidCode' in data) || (data.cidCode is string && data.cidCode.size() <= 40)) &&
+             (!('badgeTheme' in data) || (data.badgeTheme is string && data.badgeTheme in ['indigo', 'emerald', 'purple', 'dark', 'amber', 'rose'])) &&
+             (!('badgeSymbol' in data) || (data.badgeSymbol is string && data.badgeSymbol in ['accessibility', 'sunflower', 'puzzle', 'vision', 'medical'])) &&
+             (!('accessPinHash' in data) || (data.accessPinHash is string && data.accessPinHash.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContact(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPhrase(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.spokenText is string && data.spokenText.size() >= 1 && data.spokenText.size() <= 500 &&
+             data.iconName is string && data.iconName.size() >= 1 && data.iconName.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAlertLog(data) {
+      return data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.alertType is string && data.alertType.size() >= 1 && data.alertType.size() <= 40 &&
+             data.timestamp is int && data.timestamp >= 0 &&
+             data.formattedDateTime is string && data.formattedDateTime.size() >= 1 && data.formattedDateTime.size() <= 40 &&
+             (!('latitude' in data) || (data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0)) &&
+             (!('longitude' in data) || (data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0)) &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'name', 'condition', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'email', 'name', 'condition', 'voiceVolume',
+                         'vibrationIntensity', 'highContrast', 'flashlightAlertEnabled',
+                         'sirenSoundEnabled', 'medicalNotes', 'bloodType', 'allergies',
+                         'guardianName', 'guardianPhone', 'buttonSize', 'buttonModel',
+                         'buttonShape', 'documentNumber', 'birthDate', 'cidCode',
+                         'badgeTheme', 'badgeSymbol', 'accessPinHash', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSettings(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'email', 'name', 'condition', 'voiceVolume',
+                         'vibrationIntensity', 'highContrast', 'flashlightAlertEnabled',
+                         'sirenSoundEnabled', 'medicalNotes', 'bloodType', 'allergies',
+                         'guardianName', 'guardianPhone', 'buttonSize', 'buttonModel',
+                         'buttonShape', 'documentNumber', 'birthDate', 'cidCode',
+                         'badgeTheme', 'badgeSymbol', 'accessPinHash', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(contactId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(contactId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'name', 'phone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'phone', 'createdAt', 'updatedAt']) &&
+                         isValidContact(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(contactId) &&
+                         isValidContact(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(contactId);
+      }
+
+      match /phrases/{phraseId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(phraseId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(phraseId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'category', 'title', 'spokenText', 'iconName', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'title', 'spokenText', 'iconName', 'createdAt', 'updatedAt']) &&
+                         isValidPhrase(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(phraseId) &&
+                         isValidPhrase(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'spokenText', 'iconName', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(phraseId);
+      }
+
+      match /alert_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(logId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'alertType', 'timestamp', 'formattedDateTime', 'summary', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'alertType', 'timestamp', 'formattedDateTime', 'latitude', 'longitude', 'summary', 'createdAt']) &&
+                         isValidAlertLog(incoming());
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+      }
+    }
+  }
+}

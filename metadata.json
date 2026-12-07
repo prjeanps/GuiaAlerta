@@ -1,0 +1,6 @@
+{
+  "name": "GuiaAlerta",
+  "description": "Aplicativo de Acessibilidade Ativa, Comunicação e Alertas de Emergência",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

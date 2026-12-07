@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Synchronized accessibility configuration, digital ID card, and emergency profile for a user across all devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address associated with the signed-in account."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the user."
+        },
+        "condition": {
+          "type": "string",
+          "description": "Primary accessibility condition or diagnosis."
+        },
+        "voiceVolume": {
+          "type": "number",
+          "description": "TTS voice volume between 0.0 and 1.0."
+        },
+        "vibrationIntensity": {
+          "type": "string",
+          "enum": ["strong", "medium", "light", "off", "Baixa", "Média", "Forte"],
+          "description": "Tactile vibration feedback intensity."
+        },
+        "highContrast": {
+          "type": "boolean",
+          "description": "Whether general high contrast mode is enabled."
+        },
+        "flashlightAlertEnabled": {
+          "type": "boolean",
+          "description": "Whether emergency alerts trigger flashlight strobe."
+        },
+        "sirenSoundEnabled": {
+          "type": "boolean",
+          "description": "Whether emergency alerts play siren audio."
+        },
+        "medicalNotes": {
+          "type": "string",
+          "description": "Crisis instructions and critical medical notes."
+        },
+        "bloodType": {
+          "type": "string",
+          "description": "User blood type."
+        },
+        "allergies": {
+          "type": "string",
+          "description": "Allergies and continuous medication."
+        },
+        "guardianName": {
+          "type": "string",
+          "description": "Emergency guardian or tutor name."
+        },
+        "guardianPhone": {
+          "type": "string",
+          "description": "Emergency guardian phone number."
+        },
+        "buttonSize": {
+          "type": "string",
+          "enum": ["grid", "compact", "standard", "large"],
+          "description": "Layout and size of the 4 main action buttons."
+        },
+        "buttonModel": {
+          "type": "string",
+          "enum": ["gradient", "high_contrast", "soft_card", "bordered"],
+          "description": "Visual model of the main action buttons."
+        },
+        "buttonShape": {
+          "type": "string",
+          "enum": ["rounded", "pill", "square"],
+          "description": "Corner shape of the main action buttons."
+        },
+        "documentNumber": {
+          "type": "string",
+          "description": "CPF, SUS, RG, or CIPTEA document number."
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "User birth date string."
+        },
+        "cidCode": {
+          "type": "string",
+          "description": "Medical CID code."
+        },
+        "badgeTheme": {
+          "type": "string",
+          "enum": ["indigo", "emerald", "purple", "dark", "amber", "rose"],
+          "description": "Color theme of the digital ID card."
+        },
+        "badgeSymbol": {
+          "type": "string",
+          "enum": ["accessibility", "sunflower", "puzzle", "vision", "medical"],
+          "description": "Identification symbol on the digital ID card."
+        },
+        "accessPinHash": {
+          "type": "string",
+          "description": "Optional salted SHA-256 hash of the settings access passcode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were first created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "name", "condition", "createdAt", "updatedAt"]
+    },
+    "CloudContact": {
+      "title": "CloudContact",
+      "description": "Emergency contact synchronized for the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "Contact display name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "name", "phone", "createdAt", "updatedAt"]
+    },
+    "CloudPhrase": {
+      "title": "CloudPhrase",
+      "description": "Custom AAC quick phrase synchronized for the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "category": {
+          "type": "string",
+          "description": "Phrase category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short button title."
+        },
+        "spokenText": {
+          "type": "string",
+          "description": "Full text spoken aloud via TTS."
+        },
+        "iconName": {
+          "type": "string",
+          "description": "Icon identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "category", "title", "spokenText", "iconName", "createdAt", "updatedAt"]
+    },
+    "CloudAlertLog": {
+      "title": "CloudAlertLog",
+      "description": "Emergency alert event log synchronized for the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "alertType": {
+          "type": "string",
+          "description": "Alert category type."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "Epoch milliseconds of the alert."
+        },
+        "formattedDateTime": {
+          "type": "string",
+          "description": "Formatted date-time string."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Optional GPS latitude."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Optional GPS longitude."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Human-readable summary of the event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "alertType", "timestamp", "formattedDateTime", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Per-user synchronized profile, settings, and digital ID badge configuration."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/CloudContact" },
+      "description": "Per-user synchronized emergency contacts."
+    },
+    "/users/{userId}/phrases/{phraseId}": {
+      "schema": { "$ref": "#/entities/CloudPhrase" },
+      "description": "Per-user synchronized custom AAC quick phrases."
+    },
+    "/users/{userId}/alert_logs/{logId}": {
+      "schema": { "$ref": "#/entities/CloudAlertLog" },
+      "description": "Per-user synchronized alert event logs."
+    }
+  }
+}
